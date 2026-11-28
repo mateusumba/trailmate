@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "TrailMate (emulador Android)",
+      "request": "launch",
+      "type": "dart"
+    },
+    {
+      "name": "TrailMate (telemóvel físico - editar o IP)",
+      "request": "launch",
+      "type": "dart",
+      "args": ["--dart-define=API_BASE_URL=http://192.168.1.100:3000/api"]
+    },
+    {
+      "name": "TrailMate (Windows)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "windows"
+    }
+  ]
+}
