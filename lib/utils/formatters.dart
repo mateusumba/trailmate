@@ -41,3 +41,24 @@ String formatParticipants(int n) {
   if (n == 0) return 'Sem participantes';
   return n == 1 ? '1 participante' : '$n participantes';
 }
+
+// "sex, 21 nov 2026 · 09:30" (data completa, para detalhes e formulários).
+String formatDateTimeFull(DateTime d) =>
+    '${_diasSemana[d.weekday - 1]}, ${d.day} ${_meses[d.month - 1]} ${d.year} · ${formatHour(d)}';
+
+// Formato que a API aceita em data_hora: "2026-12-01T09:30:00" (hora local, sem fuso).
+String formatApiDateTime(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${_dois(d.month)}-${_dois(d.day)}T${_dois(d.hour)}:${_dois(d.minute)}:00';
+
+// Cabeçalho de um dia na agenda: "Hoje", "Amanhã", "Ontem" ou "sex, 21 nov" (com o ano se for outro).
+String formatDayHeader(DateTime d, {DateTime? now}) {
+  final agora = now ?? DateTime.now();
+  final hoje = DateTime.utc(agora.year, agora.month, agora.day);
+  final dia = DateTime.utc(d.year, d.month, d.day);
+  final diff = dia.difference(hoje).inDays;
+  if (diff == 0) return 'Hoje';
+  if (diff == 1) return 'Amanhã';
+  if (diff == -1) return 'Ontem';
+  final base = '${_diasSemana[d.weekday - 1]}, ${d.day} ${_meses[d.month - 1]}';
+  return d.year == agora.year ? base : '$base ${d.year}';
+}
