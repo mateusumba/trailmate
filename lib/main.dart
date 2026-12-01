@@ -16,6 +16,7 @@ import 'services/token_storage.dart';
 import 'services/trail_service.dart';
 import 'utils/date_time_picker.dart';
 import 'views/auth/auth_gate.dart';
+import 'services/activity_service.dart';
 
 void main() => runApp(const TrailMateApp());
 
@@ -39,6 +40,7 @@ class TrailMateApp extends StatelessWidget {
         Provider<TrailService>(create: (ctx) => TrailService(ctx.read<ApiClient>())),
         Provider<FavoriteService>(create: (ctx) => FavoriteService(ctx.read<ApiClient>())),
         Provider<AdventureService>(create: (ctx) => AdventureService(ctx.read<ApiClient>())),
+        Provider<ActivityService>(create: (ctx) => ActivityService(ctx.read<ApiClient>())),
         Provider<DateTimePicker>(create: (_) => dateTimePicker ?? const DialogDateTimePicker()),
         ChangeNotifierProvider<AuthController>(
           create: (ctx) => AuthController(ctx.read<AuthService>())..restoreSession(),

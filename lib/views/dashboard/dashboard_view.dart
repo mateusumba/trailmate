@@ -16,6 +16,7 @@ import '../../widgets/message_banner.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/trail_image.dart';
 import '../adventures/adventure_navigation.dart';
+import '../activities/activity_navigation.dart';
 
 /// VIEW: ecrã inicial. Só apresenta o que o DashboardController tem (dados reais de GET /dashboard)
 /// e pede ao NavigationController para mudar de secção nos atalhos.
@@ -140,6 +141,13 @@ class _Loaded extends StatelessWidget {
                 icon: Icons.favorite_border,
                 label: 'Os meus favoritos',
                 onTap: () => nav.select(AppTab.favoritos),
+              ),
+            ),
+                        Expanded(
+              child: _QuickAction(
+                icon: Icons.history,
+                label: 'O meu histórico',
+                onTap: () => openHistory(context),
               ),
             ),
           ],

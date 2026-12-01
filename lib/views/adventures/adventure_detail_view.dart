@@ -13,6 +13,7 @@ import '../../widgets/message_banner.dart';
 import '../../widgets/trail_image.dart';
 import '../../widgets/type_badge.dart';
 import 'adventure_navigation.dart';
+import '../activities/activity_navigation.dart';
 
 /// VIEW: detalhe de uma aventura (percurso, data e hora, estado, organizador, notas e participantes)
 /// com as ações permitidas pela API: editar, cancelar/reativar e eliminar (sempre com confirmação).
@@ -23,6 +24,11 @@ class AdventureDetailView extends StatelessWidget {
     final detalhe = context.read<AdventureDetailController>();
     final atualizada = await openAdventureForm(context, adventure: detalhe.adventure);
     if (atualizada != null) detalhe.replace(atualizada);
+  }
+    Future<void> _registar(BuildContext context) async {
+    final detalhe = context.read<AdventureDetailController>();
+    final registada = await openActivityForm(context, adventure: detalhe.adventure);
+    if (registada != null) await detalhe.refresh(); // a aventura passou a "concluída"
   }
 
   Future<void> _mudarEstado(BuildContext context, AdventureStatus novo) async {
@@ -194,6 +200,18 @@ class AdventureDetailView extends StatelessWidget {
                   else
                     for (final pessoa in a.participantes) _ParticipantTile(participant: pessoa),
                   const SizedBox(height: AppSpacing.lg),
+                                    if (a.estado == AdventureStatus.planeada) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        key: const Key('adv_register'),
+                        onPressed: detalhe.busy ? null : () => _registar(context),
+                        icon: const Icon(Icons.flag_outlined),
+                        label: const Text('Registar atividade'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm + 4),
+                  ],
                   if (a.estado == AdventureStatus.planeada)
                     SizedBox(
                       width: double.infinity,

@@ -132,6 +132,11 @@ class AuthController extends ChangeNotifier {
     _notice = _mensagemSessaoExpirada;
     _notify();
   }
+    /// Chamado depois de editar o perfil: o nome/email novos aparecem logo em toda a app.
+  void updateUser(User user) {
+    _user = user;
+    _notify();
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();

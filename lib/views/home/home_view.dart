@@ -16,6 +16,8 @@ import '../favorites/favorites_view.dart';
 import '../profile/profile_view.dart';
 import '../trails/explore_view.dart';
 import 'app_tab_ui.dart';
+import '../../controllers/activities_controller.dart';
+import '../../services/activity_service.dart';
 
 /// Estrutura principal da área autenticada: barra de navegação inferior + secções.
 /// Os controllers das secções são criados aqui, por isso desaparecem ao terminar a sessão
@@ -38,7 +40,17 @@ class HomeView extends StatelessWidget {
             onChanged: () => ctx.read<DashboardController>().load(),
           ),
         ),
-                ChangeNotifierProvider<TrailsController>(
+                // Registar/eliminar uma atividade altera a Agenda (aventura concluída) e os totais do Início.
+        ChangeNotifierProvider<ActivitiesController>(
+          create: (ctx) => ActivitiesController(
+            ctx.read<ActivityService>(),
+            onChanged: () {
+              ctx.read<AdventuresController>().load();
+              ctx.read<DashboardController>().load();
+            },
+          ),
+        ),
+        ChangeNotifierProvider<TrailsController>(
           create: (ctx) => TrailsController(
             ctx.read<TrailService>(),
             // Ao criar/editar/eliminar um percurso, o Início e os Favoritos voltam a pedir os seus dados.
