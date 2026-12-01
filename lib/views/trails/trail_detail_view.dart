@@ -12,11 +12,46 @@ import '../../widgets/trail_image.dart';
 import '../../widgets/type_badge.dart';
 import '../adventures/adventure_navigation.dart';
 import 'trail_navigation.dart';
+import '../../controllers/trails_controller.dart';
 
 /// VIEW: detalhe de um percurso, com os campos que a API devolve
 /// (nome, localização, tipo, dificuldade, distância, duração, descrição e autor).
 class TrailDetailView extends StatelessWidget {
   const TrailDetailView({super.key});
+  Future<void> _editar(BuildContext context) async {
+    final detalhe = context.read<TrailDetailController>();
+    final guardado = await openTrailForm(context, trail: detalhe.trail);
+    if (guardado != null) detalhe.replace(guardado);
+  }
+
+  Future<void> _eliminar(BuildContext context) async {
+    final trails = context.read<TrailsController>();
+    final id = context.read<TrailDetailController>().trail.id;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+
+    final confirmou = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar percurso?'),
+        content: const Text('Esta ação não pode ser anulada. Se o percurso já tiver aventuras ou atividades, não pode ser eliminado.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Voltar')),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Eliminar')),
+        ],
+      ),
+    );
+    if (confirmou != true) return;
+
+    final r = await trails.remove(id);
+    messenger.hideCurrentSnackBar();
+    if (r.ok) {
+      navigator.pop();
+      messenger.showSnackBar(const SnackBar(content: Text('Percurso eliminado')));
+    } else {
+      messenger.showSnackBar(SnackBar(content: Text(r.error!)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +71,20 @@ class TrailDetailView extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Percurso'),
         actions: [
+                    if (t.isDono) ...[
+            IconButton(
+              key: const Key('trail_edit'),
+              tooltip: 'Editar percurso',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _editar(context),
+            ),
+            IconButton(
+              key: const Key('trail_delete'),
+              tooltip: 'Eliminar percurso',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _eliminar(context),
+            ),
+          ],
           IconButton(
             key: const Key('detail_fav'),
             tooltip: textoBotao,

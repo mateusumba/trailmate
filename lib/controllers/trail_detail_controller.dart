@@ -32,6 +32,12 @@ class TrailDetailController extends ChangeNotifier {
     _aAtualizar = false;
     _notify();
   }
+    /// Chamado depois de editar (o formulário devolve o percurso atualizado).
+  void replace(Trail atualizado) {
+    _trail = atualizado;
+    _error = null;
+    _notify();
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();

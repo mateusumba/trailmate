@@ -60,13 +60,20 @@ class _ExploreViewState extends State<ExploreView> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Explorar')),
+            floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // evita conflito com o botão da Agenda (há vários botões flutuantes na mesma app)
+        key: const Key('new_trail'),
+        onPressed: () => openTrailForm(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Novo percurso'),
+      ),
       body: Column(
         children: [
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+                padding: const .fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
                 child: TextField(
                   key: const Key('search_field'),
                   controller: _pesquisa,
@@ -98,7 +105,7 @@ class _ExploreViewState extends State<ExploreView> {
             height: 52,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 88),
               children: [
                 for (final t in TrailType.values)
                   Padding(
@@ -112,7 +119,7 @@ class _ExploreViewState extends State<ExploreView> {
                   ),
                 Container(
                   width: 1,
-                  margin: const EdgeInsets.symmetric(vertical: 12, horizontal: AppSpacing.xs),
+                  margin: const EdgeInsets.symmEdgeInsetsetric(vertical: 12, horizontal: AppSpacing.xs),
                   color: scheme.outlineVariant,
                 ),
                 for (final d in Difficulty.values)

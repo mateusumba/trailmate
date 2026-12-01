@@ -8,7 +8,6 @@ import '../services/trail_service.dart';
 import 'load_status.dart';
 import '../models/trail_input.dart';
 
-
 /// Resultado de uma operação de escrita sobre percursos (criar, editar, eliminar).
 class TrailResult {
   const TrailResult.ok([this.trail]) : exception = null;
@@ -24,9 +23,12 @@ class TrailResult {
 /// CONTROLLER: separador Explorar. Guarda a lista, a pesquisa e os filtros, e
 /// volta a pedir a lista ao servidor sempre que algum deles muda.
 class TrailsController extends ChangeNotifier {
-  TrailsController(this._service);
+    TrailsController(this._service, {this.onChanged});
 
   final TrailService _service;
+
+  /// Chamado depois de criar/editar/eliminar (a HomeView usa-o para atualizar o Início e os Favoritos).
+  final VoidCallback? onChanged;
 
   LoadStatus _status = LoadStatus.loading;
   List<Trail> _trails = const [];
@@ -99,6 +101,32 @@ class TrailsController extends ChangeNotifier {
     _tipo = null;
     _dificuldade = null;
     return load();
+  }
+  Future<TrailResult> create(TrailInput input) => _guardar(() => _service.create(input));
+
+  Future<TrailResult> update(int id, TrailInput input) => _guardar(() => _service.update(id, input));
+
+  Future<TrailResult> remove(int id) async {
+    try {
+      await _service.delete(id);
+    } on ApiException catch (e) {
+      return TrailResult.failed(e);
+    }
+    _trails = _trails.where((t) => t.id != id).toList();
+    _notify();
+    onChanged?.call();
+    return const TrailResult.ok();
+  }
+
+  Future<TrailResult> _guardar(Future<Trail> Function() operacao) async {
+    try {
+      final trail = await operacao();
+      unawaited(load()); // volta a pedir a lista (mantém a pesquisa e os filtros ativos)
+      onChanged?.call();
+      return TrailResult.ok(trail);
+    } on ApiException catch (e) {
+      return TrailResult.failed(e);
+    }
   }
 
   void _notify() {

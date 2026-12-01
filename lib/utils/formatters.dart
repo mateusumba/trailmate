@@ -62,3 +62,8 @@ String formatDayHeader(DateTime d, {DateTime? now}) {
   final base = '${_diasSemana[d.weekday - 1]}, ${d.day} ${_meses[d.month - 1]}';
   return d.year == agora.year ? base : '$base ${d.year}';
 }
+// Formato que a API aceita em "data": "2026-12-01".
+String formatApiDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${_dois(d.month)}-${_dois(d.day)}';
+
+// "sex, 21 nov 2026" (só a data, sem hora).
+String formatDateFull(DateTime d) => '${_diasSemana[d.weekday - 1]}, ${d.day} ${_meses[d.month - 1]} ${d.year}';

@@ -38,8 +38,15 @@ class HomeView extends StatelessWidget {
             onChanged: () => ctx.read<DashboardController>().load(),
           ),
         ),
-        ChangeNotifierProvider<TrailsController>(
-          create: (ctx) => TrailsController(ctx.read<TrailService>())..load(),
+                ChangeNotifierProvider<TrailsController>(
+          create: (ctx) => TrailsController(
+            ctx.read<TrailService>(),
+            // Ao criar/editar/eliminar um percurso, o Início e os Favoritos voltam a pedir os seus dados.
+            onChanged: () {
+              ctx.read<DashboardController>().load();
+              ctx.read<FavoritesController>().load();
+            },
+          )..load(),
         ),
         ChangeNotifierProvider<FavoritesController>(
           create: (ctx) => FavoritesController(ctx.read<FavoriteService>())..load(),
