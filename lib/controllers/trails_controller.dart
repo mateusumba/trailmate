@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../models/enums.dart';
@@ -5,6 +6,20 @@ import '../models/trail.dart';
 import '../services/api_client.dart';
 import '../services/trail_service.dart';
 import 'load_status.dart';
+import '../models/trail_input.dart';
+
+
+/// Resultado de uma operação de escrita sobre percursos (criar, editar, eliminar).
+class TrailResult {
+  const TrailResult.ok([this.trail]) : exception = null;
+  const TrailResult.failed(ApiException this.exception) : trail = null;
+
+  final Trail? trail;
+  final ApiException? exception;
+
+  bool get ok => exception == null;
+  String? get error => exception?.message;
+}
 
 /// CONTROLLER: separador Explorar. Guarda a lista, a pesquisa e os filtros, e
 /// volta a pedir a lista ao servidor sempre que algum deles muda.

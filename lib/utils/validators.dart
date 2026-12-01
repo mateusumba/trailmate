@@ -58,4 +58,63 @@ class Validators {
     if (valor != original) return 'As palavras-passe não coincidem.';
     return null;
   }
+    // ---------- Percurso (espelham backend/src/validators/route.validator.js) ----------
+
+  static String? nomePercurso(String? valor) {
+    final v = (valor ?? '').trim();
+    if (v.isEmpty) return 'Indica o nome do percurso.';
+    if (v.length < 3) return 'O nome deve ter pelo menos 3 caracteres.';
+    if (v.length > 120) return 'O nome deve ter no máximo 120 caracteres.';
+    return null;
+  }
+
+  static String? descricaoPercurso(String? valor) {
+    final v = (valor ?? '').trim();
+    if (v.isEmpty) return 'Indica a descrição.';
+    if (v.length < 10) return 'A descrição deve ter pelo menos 10 caracteres.';
+    if (v.length > 2000) return 'A descrição deve ter no máximo 2000 caracteres.';
+    return null;
+  }
+
+  static String? localizacao(String? valor) {
+    final v = (valor ?? '').trim();
+    if (v.isEmpty) return 'Indica a localização.';
+    if (v.length < 2) return 'A localização deve ter pelo menos 2 caracteres.';
+    if (v.length > 150) return 'A localização deve ter no máximo 150 caracteres.';
+    return null;
+  }
+
+  /// Aceita "12,5" e "12.5". Devolve null se não for um número.
+  static double? parseDecimal(String? valor) => double.tryParse((valor ?? '').trim().replaceAll(',', '.'));
+
+  static String? distanciaKm(String? valor) {
+    if ((valor ?? '').trim().isEmpty) return 'Indica a distância.';
+    final n = parseDecimal(valor);
+    if (n == null) return 'Indica um número (ex.: 12,5).';
+    if (n < 0.1) return 'A distância deve ser pelo menos 0,1 km.';
+    if (n > 1000) return 'A distância deve ser no máximo 1000 km.';
+    return null;
+  }
+
+  static String? duracaoMin(String? valor) {
+    if ((valor ?? '').trim().isEmpty) return 'Indica a duração em minutos.';
+    final n = int.tryParse(valor!.trim());
+    if (n == null) return 'Indica um número inteiro de minutos.';
+    if (n < 1) return 'A duração deve ser pelo menos 1 minuto.';
+    if (n > 14400) return 'A duração deve ser no máximo 14400 minutos.';
+    return null;
+  }
+
+  /// Opcional: vazio é aceite; se preenchido tem de ser um URL http(s).
+  static String? imagemUrl(String? valor) {
+    final v = (valor ?? '').trim();
+    if (v.isEmpty) return null;
+    final uri = Uri.tryParse(v);
+    final ok = uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty;
+    if (!ok || v.length > 500) return 'Indica um URL http(s) válido.';
+    return null;
+  }
+
+  static String? observacoes(String? valor) =>
+      (valor ?? '').trim().length > 1000 ? 'As observações devem ter no máximo 1000 caracteres.' : null;
 }
