@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../controllers/adventures_controller.dart';
+import '../../controllers/activities_controller.dart';
 import '../../controllers/dashboard_controller.dart';
 import '../../controllers/favorites_controller.dart';
 import '../../controllers/navigation_controller.dart';
 import '../../controllers/trails_controller.dart';
+import '../../services/adventure_service.dart';
+import '../../services/activity_service.dart';
 import '../../services/dashboard_service.dart';
 import '../../services/favorite_service.dart';
 import '../../services/trail_service.dart';
+import '../adventures/agenda_view.dart';
 import '../dashboard/dashboard_view.dart';
 import '../favorites/favorites_view.dart';
 import '../profile/profile_view.dart';
-import '../shared/section_placeholder_view.dart';
 import '../trails/explore_view.dart';
 import 'app_tab_ui.dart';
 
@@ -29,11 +33,27 @@ class HomeView extends StatelessWidget {
         ChangeNotifierProvider<DashboardController>(
           create: (ctx) => DashboardController(ctx.read<DashboardService>())..load(),
         ),
+        // Ao criar/editar/cancelar/eliminar uma aventura, o Início volta a pedir os seus dados (uma vez).
+        ChangeNotifierProvider<AdventuresController>(
+          create: (ctx) => AdventuresController(
+            ctx.read<AdventureService>(),
+            onChanged: () => ctx.read<DashboardController>().load(),
+          ),
+        ),
         ChangeNotifierProvider<TrailsController>(
           create: (ctx) => TrailsController(ctx.read<TrailService>())..load(),
         ),
         ChangeNotifierProvider<FavoritesController>(
           create: (ctx) => FavoritesController(ctx.read<FavoriteService>())..load(),
+        ),
+        ChangeNotifierProvider<ActivitiesController>(
+          create: (ctx) => ActivitiesController(
+            ctx.read<ActivityService>(),
+            onChanged: () {
+              ctx.read<DashboardController>().load();
+              ctx.read<AdventuresController>().load();
+            },
+          ),
         ),
       ],
       child: const _HomeShell(),
@@ -47,11 +67,7 @@ class _HomeShell extends StatelessWidget {
   Widget _secao(AppTab tab) => switch (tab) {
         AppTab.inicio => const DashboardView(),
         AppTab.explorar => const ExploreView(),
-        AppTab.agenda => const SectionPlaceholderView(
-            title: 'Agenda',
-            icon: Icons.calendar_month_outlined,
-            message: 'A agenda de aventuras estará disponível em breve.',
-          ),
+        AppTab.agenda => const AgendaView(),
         AppTab.favoritos => const FavoritesView(),
         AppTab.perfil => const ProfileView(),
       };

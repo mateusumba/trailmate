@@ -30,6 +30,7 @@ _Handler _servidor(_Handler dashboard, {void Function()? aoPedirDashboard}) => (
           return dashboard(req);
         case '/api/routes':
         case '/api/favorites':
+        case '/api/adventures': // Etapa 5: a Agenda já pede dados reais à API
           return _json([], 200); // Etapa 4: Explorar e Favoritos já pedem dados reais à API
         default:
           return _json({'erro': 'Recurso não encontrado.'}, 404);
@@ -162,7 +163,7 @@ void main() {
 
     await tester.tap(_naBarra('Agenda'));
     await tester.pumpAndSettle();
-    expect(find.text('A agenda de aventuras estará disponível em breve.'), findsOneWidget);
+    expect(find.byKey(const Key('new_adventure')), findsOneWidget);
 
     await tester.tap(_naBarra('Explorar'));
     await tester.pumpAndSettle();
@@ -189,7 +190,7 @@ void main() {
 
     await tester.tap(find.text('Minha agenda'));
     await tester.pumpAndSettle();
-    expect(find.text('A agenda de aventuras estará disponível em breve.'), findsOneWidget);
+    expect(find.byKey(const Key('new_adventure')), findsOneWidget);
 
     await tester.tap(_naBarra('Início'));
     await tester.pumpAndSettle();

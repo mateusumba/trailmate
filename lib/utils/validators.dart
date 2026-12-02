@@ -1,5 +1,5 @@
-/// Validações de formulário (lado da app). Espelham as regras do servidor
-/// (src/validators do backend) para dar feedback imediato; o servidor volta a validar sempre.
+// Validações de formulário (lado da app). Espelham as regras do servidor
+// (src/validators do backend) para dar feedback imediato; o servidor volta a validar sempre.
 class Validators {
   Validators._();
 
@@ -20,7 +20,7 @@ class Validators {
     return null;
   }
 
-  /// Registo / alteração: 8–72 caracteres, com letras e números.
+  // Registo / alteração: 8–72 caracteres, com letras e números.
   static String? passwordNova(String? valor) {
     final v = valor ?? '';
     if (v.isEmpty) return 'Indica uma palavra-passe.';
@@ -32,7 +32,24 @@ class Validators {
     return null;
   }
 
-  /// Login: só exige que esteja preenchida (não revela regras de força).
+  // Email opcional (participantes): vazio é aceite; se preenchido tem de ser válido.
+  static String? emailOpcional(String? valor) {
+    final v = (valor ?? '').trim();
+    if (v.isEmpty) return null;
+    return (v.length > 150 || !_email.hasMatch(v)) ? 'Indica um email válido.' : null;
+  }
+
+  // Nome de participante: uma linha totalmente vazia é ignorada; se houver email, o nome é obrigatório.
+  static String? participanteNome(String? nome, String? email) {
+    final n = (nome ?? '').trim();
+    final e = (email ?? '').trim();
+    if (n.isEmpty) return e.isEmpty ? null : 'Indica o nome do participante.';
+    if (n.length < 2) return 'O nome deve ter pelo menos 2 caracteres.';
+    if (n.length > 100) return 'O nome deve ter no máximo 100 caracteres.';
+    return null;
+  }
+
+  // Login: só exige que esteja preenchida (não revela regras de força).
   static String? passwordLogin(String? valor) =>
       (valor == null || valor.isEmpty) ? 'Indica a palavra-passe.' : null;
 

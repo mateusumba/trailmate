@@ -6,9 +6,11 @@ import '../../controllers/favorites_controller.dart';
 import '../../controllers/trail_detail_controller.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/badges.dart';
+import '../../widgets/info_tile.dart';
 import '../../widgets/message_banner.dart';
 import '../../widgets/trail_image.dart';
 import '../../widgets/type_badge.dart';
+import '../adventures/adventure_navigation.dart';
 import 'trail_navigation.dart';
 
 /// VIEW: detalhe de um percurso, com os campos que a API devolve
@@ -82,9 +84,9 @@ class TrailDetailView extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   Row(
                     children: [
-                      Expanded(child: _InfoTile(icon: Icons.route_outlined, label: 'Distância', value: formatKm(t.distanciaKm))),
+                      Expanded(child: InfoTile(icon: Icons.route_outlined, label: 'Distância', value: formatKm(t.distanciaKm))),
                       const SizedBox(width: AppSpacing.sm + 4),
-                      Expanded(child: _InfoTile(icon: Icons.timer_outlined, label: 'Duração', value: formatDuration(t.duracaoMin))),
+                      Expanded(child: InfoTile(icon: Icons.timer_outlined, label: 'Duração', value: formatDuration(t.duracaoMin))),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -118,44 +120,22 @@ class TrailDetailView extends StatelessWidget {
                             label: Text(textoBotao),
                           ),
                   ),
+                  const SizedBox(height: AppSpacing.sm + 4),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      key: const Key('detail_plan_button'),
+                      onPressed: () => openAdventureForm(context, trail: t),
+                      icon: const Icon(Icons.event_outlined),
+                      label: const Text('Planear aventura'),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _InfoTile extends StatelessWidget {
-  const _InfoTile({required this.icon, required this.label, required this.value});
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            Icon(icon, color: theme.colorScheme.primary),
-            const SizedBox(width: AppSpacing.sm + 4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

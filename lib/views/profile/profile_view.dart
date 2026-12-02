@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../config/theme.dart';
 import '../../controllers/auth_controller.dart';
 import '../../widgets/logout_dialog.dart';
+import '../activities/activity_navigation.dart';
 
 /// Secção Perfil (versão inicial): mostra os dados da conta e permite terminar sessão.
 /// A edição do perfil e a alteração da palavra-passe chegam numa etapa posterior.
@@ -50,10 +51,20 @@ class ProfileView extends StatelessWidget {
                           Icon(Icons.info_outline, color: theme.colorScheme.outline),
                           const SizedBox(width: AppSpacing.md),
                           const Expanded(
-                            child: Text('A edição do perfil e a alteração da palavra-passe estarão disponíveis em breve.'),
+                            child: Text('PERFIL...'),
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.history),
+                      title: const Text('Histórico e estatísticas'),
+                      subtitle: const Text('Consulta as atividades que registaste.'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => openActivityHistory(context),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),

@@ -5,16 +5,18 @@ import '../../config/theme.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/dashboard_controller.dart';
 import '../../controllers/navigation_controller.dart';
-import '../../models/adventure.dart';
 import '../../models/dashboard.dart';
 import '../../models/trail.dart';
 import '../../utils/formatters.dart';
 import '../../utils/ui_extensions.dart';
+import '../../widgets/adventure_card.dart';
 import '../../widgets/badges.dart';
 import '../../widgets/logout_dialog.dart';
 import '../../widgets/message_banner.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/trail_image.dart';
+import '../adventures/adventure_navigation.dart';
+import '../activities/activity_navigation.dart';
 
 /// VIEW: ecrã inicial. Só apresenta o que o DashboardController tem (dados reais de GET /dashboard)
 /// e pede ao NavigationController para mudar de secção nos atalhos.
@@ -103,11 +105,11 @@ class _Loaded extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: _StatTile(icon: Icons.flag_outlined, value: '${resumo.totalAtividades}', label: 'Atividades')),
+            Expanded(child: _StatTile(icon: Icons.flag_outlined, value: '${resumo.totalAtividades}', label: 'Atividades', onTap: () => openActivityHistory(context))),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: _StatTile(icon: Icons.route_outlined, value: formatKm(resumo.distanciaTotalKm), label: 'Distância')),
+            Expanded(child: _StatTile(icon: Icons.route_outlined, value: formatKm(resumo.distanciaTotalKm), label: 'Distância', onTap: () => openActivityHistory(context))),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: _StatTile(icon: Icons.timer_outlined, value: formatDuration(resumo.tempoTotalMin), label: 'Tempo')),
+            Expanded(child: _StatTile(icon: Icons.timer_outlined, value: formatDuration(resumo.tempoTotalMin), label: 'Tempo', onTap: () => openActivityHistory(context))),
           ],
         ),
         if (resumo.totalAtividades == 0) ...[
@@ -141,6 +143,13 @@ class _Loaded extends StatelessWidget {
                 onTap: () => nav.select(AppTab.favoritos),
               ),
             ),
+            Expanded(
+              child: _QuickAction(
+                icon: Icons.add_task_outlined,
+                label: 'Registar atividade',
+                onTap: () => openActivityForm(context),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -156,7 +165,7 @@ class _Loaded extends StatelessWidget {
           )
         else
           for (final a in data.proximasAventuras) ...[
-            _AdventureCard(adventure: a),
+            AdventureCard(adventure: a, onTap: () => openAdventureDetail(context, a)),
             const SizedBox(height: AppSpacing.sm),
           ],
         const SizedBox(height: AppSpacing.md),
@@ -188,16 +197,20 @@ class _Loaded extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.icon, required this.value, required this.label});
+  const _StatTile({required this.icon, required this.value, required this.label, required this.onTap});
   final IconData icon;
   final String value;
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      child: Padding(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.md),
         child: Column(
           children: [
@@ -212,6 +225,7 @@ class _StatTile extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -297,65 +311,6 @@ class _EmptyCard extends StatelessWidget {
               ],
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AdventureCard extends StatelessWidget {
-  const _AdventureCard({required this.adventure});
-  final Adventure adventure;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final data = adventure.dataHora;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 56,
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppRadius.sm + 4),
-              ),
-              child: Column(
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('${data.day}', style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.onPrimaryContainer)),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(monthShort(data), style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onPrimaryContainer)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(adventure.percurso.nome, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(formatWhen(data), style: theme.textTheme.bodyMedium),
-                  Text(
-                    formatParticipants(adventure.participantes.length),
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  StatusBadge(adventure.estado),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
