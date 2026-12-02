@@ -13,6 +13,7 @@ import '../../widgets/message_banner.dart';
 import '../../widgets/trail_image.dart';
 import '../../widgets/type_badge.dart';
 import 'adventure_navigation.dart';
+import '../activities/activity_navigation.dart';
 
 /// VIEW: detalhe de uma aventura (percurso, data e hora, estado, organizador, notas e participantes)
 /// com as ações permitidas pela API: editar, cancelar/reativar e eliminar (sempre com confirmação).
@@ -194,7 +195,29 @@ class AdventureDetailView extends StatelessWidget {
                   else
                     for (final pessoa in a.participantes) _ParticipantTile(participant: pessoa),
                   const SizedBox(height: AppSpacing.lg),
-                  if (a.estado == AdventureStatus.planeada)
+                  if (a.estado == AdventureStatus.planeada) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        key: const Key('adv_record_activity'),
+                        onPressed: detalhe.busy
+                            ? null
+                            : () async {
+                                final saved = await openActivityForm(context, adventure: a);
+                                if (saved != null && context.mounted) {
+                                  await detalhe.refresh();
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Atividade registada. A aventura foi concluída.')),
+                                    );
+                                  }
+                                }
+                              },
+                        icon: const Icon(Icons.add_task_outlined),
+                        label: const Text('Registar atividade'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -204,6 +227,7 @@ class AdventureDetailView extends StatelessWidget {
                         label: const Text('Cancelar aventura'),
                       ),
                     ),
+                  ],
                   if (a.estado == AdventureStatus.cancelada)
                     SizedBox(
                       width: double.infinity,

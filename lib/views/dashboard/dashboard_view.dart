@@ -16,6 +16,7 @@ import '../../widgets/message_banner.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/trail_image.dart';
 import '../adventures/adventure_navigation.dart';
+import '../activities/activity_navigation.dart';
 
 /// VIEW: ecrã inicial. Só apresenta o que o DashboardController tem (dados reais de GET /dashboard)
 /// e pede ao NavigationController para mudar de secção nos atalhos.
@@ -104,11 +105,11 @@ class _Loaded extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: _StatTile(icon: Icons.flag_outlined, value: '${resumo.totalAtividades}', label: 'Atividades')),
+            Expanded(child: _StatTile(icon: Icons.flag_outlined, value: '${resumo.totalAtividades}', label: 'Atividades', onTap: () => openActivityHistory(context))),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: _StatTile(icon: Icons.route_outlined, value: formatKm(resumo.distanciaTotalKm), label: 'Distância')),
+            Expanded(child: _StatTile(icon: Icons.route_outlined, value: formatKm(resumo.distanciaTotalKm), label: 'Distância', onTap: () => openActivityHistory(context))),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: _StatTile(icon: Icons.timer_outlined, value: formatDuration(resumo.tempoTotalMin), label: 'Tempo')),
+            Expanded(child: _StatTile(icon: Icons.timer_outlined, value: formatDuration(resumo.tempoTotalMin), label: 'Tempo', onTap: () => openActivityHistory(context))),
           ],
         ),
         if (resumo.totalAtividades == 0) ...[
@@ -140,6 +141,13 @@ class _Loaded extends StatelessWidget {
                 icon: Icons.favorite_border,
                 label: 'Os meus favoritos',
                 onTap: () => nav.select(AppTab.favoritos),
+              ),
+            ),
+            Expanded(
+              child: _QuickAction(
+                icon: Icons.add_task_outlined,
+                label: 'Registar atividade',
+                onTap: () => openActivityForm(context),
               ),
             ),
           ],
@@ -189,16 +197,20 @@ class _Loaded extends StatelessWidget {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.icon, required this.value, required this.label});
+  const _StatTile({required this.icon, required this.value, required this.label, required this.onTap});
   final IconData icon;
   final String value;
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      child: Padding(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 4, vertical: AppSpacing.md),
         child: Column(
           children: [
@@ -213,6 +225,7 @@ class _StatTile extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
+        ),
         ),
       ),
     );

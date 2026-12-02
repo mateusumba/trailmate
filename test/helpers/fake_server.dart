@@ -43,9 +43,11 @@ class FakeServer {
     List<Map<String, dynamic>>? trails,
     Iterable<int> favoritos = const [],
     List<Map<String, dynamic>>? adventures,
+    List<Map<String, dynamic>>? activities,
   })  : trails = trails ?? defaultTrails(),
         favoritos = [...favoritos],
-        adventures = adventures ?? [];
+        adventures = adventures ?? [],
+        activities = activities ?? [];
 
   static List<Map<String, dynamic>> defaultTrails() => [
         fakeTrail(1, 'Passadiços do Paiva',
@@ -61,8 +63,10 @@ class FakeServer {
   final List<Map<String, dynamic>> trails;
   final List<int> favoritos; // mais recente primeiro
   final List<Map<String, dynamic>> adventures; // só user_id 1 é do utilizador autenticado
+  final List<Map<String, dynamic>> activities; // atividades do utilizador
   int _proximaAventura = 100;
   int _proximoParticipante = 1000;
+  int _proximaAtividade = 500;
 
   // Controlo dos testes
   bool falharPercursos = false;
@@ -103,11 +107,16 @@ class FakeServer {
         ..sort((a, b) => (a['data_hora'] as String).compareTo(b['data_hora'] as String));
       return jsonResponse({
         'utilizador': {'id': 1, 'nome': 'Ana Ferreira'},
-        'resumo': {'total_atividades': 0, 'distancia_total_km': 0, 'tempo_total_min': 0},
+        'resumo': {
+          'total_atividades': activities.where((a) => a['user_id'] == 1).length,
+          'distancia_total_km': activities.where((a) => a['user_id'] == 1).fold<num>(0, (v, a) => v + (a['distancia_km'] as num)),
+          'tempo_total_min': activities.where((a) => a['user_id'] == 1).fold<int>(0, (v, a) => v + (a['duracao_min'] as int)),
+        },
         'proximas_aventuras': proximas.take(3).map(_aventuraJson).toList(),
         'percursos_recomendados': [],
       }, 200);
     }
+    if (path == '/api/activities' || path.startsWith('/api/activities/')) return _atividades(req);
     if (path == '/api/adventures' || path.startsWith('/api/adventures/')) return _aventuras(req);
 
     if (path == '/api/routes' && metodo == 'GET') {
@@ -162,6 +171,128 @@ class FakeServer {
     }
     return jsonResponse({'erro': 'Recurso não encontrado.'}, 404);
   }
+
+  // ---------------- atividades (imita os endpoints reais do backend) ----------------
+  Map<String, dynamic> _atividadeJson(Map<String, dynamic> a) {
+    final t = trails.firstWhere((t) => t['id'] == a['route_id']);
+    return {
+      'id': a['id'],
+      'user_id': a['user_id'],
+      'route_id': a['route_id'],
+      'adventure_id': a['adventure_id'],
+      'data': a['data'],
+      'distancia_km': a['distancia_km'],
+      'duracao_min': a['duracao_min'],
+      'observacoes': a['observacoes'],
+      'criado_em': '2026-12-01T10:00:00',
+      'percurso': {
+        'id': t['id'],
+        'nome': t['nome'],
+        'tipo': t['tipo'],
+        'dificuldade': t['dificuldade'],
+        'localizacao': t['localizacao'],
+        'imagem_url': t['imagem_url'],
+      },
+    };
+  }
+
+  Future<http.Response> _atividades(http.Request req) async {
+    final path = req.url.path;
+    final metodo = req.method;
+    if (path == '/api/activities' && metodo == 'GET') {
+      final tipo = req.url.queryParameters['tipo'];
+      final de = req.url.queryParameters['de'];
+      final ate = req.url.queryParameters['ate'];
+      final lista = activities.where((a) {
+        if (a['user_id'] != 1) return false;
+        final trail = trails.firstWhere((t) => t['id'] == a['route_id']);
+        final data = (a['data'] as String).substring(0, 10);
+        return (tipo == null || trail['tipo'] == tipo) &&
+            (de == null || data.compareTo(de) >= 0) &&
+            (ate == null || data.compareTo(ate) <= 0);
+      }).toList()
+        ..sort((a, b) => (b['data'] as String).compareTo(a['data'] as String));
+      return jsonResponse(lista.map(_atividadeJson).toList(), 200);
+    }
+    if (path == '/api/activities/stats' && metodo == 'GET') {
+      final mine = activities.where((a) => a['user_id'] == 1).toList();
+      final byType = <String, Map<String, dynamic>>{};
+      final byMonth = <String, Map<String, dynamic>>{};
+      for (final a in mine) {
+        final trail = trails.firstWhere((t) => t['id'] == a['route_id']);
+        final type = trail['tipo'] as String;
+        final month = (a['data'] as String).substring(0, 7);
+        final t = byType.putIfAbsent(type, () => {'tipo': type, 'total_atividades': 0, 'distancia_km': 0.0, 'tempo_min': 0});
+        t['total_atividades'] = (t['total_atividades'] as int) + 1;
+        t['distancia_km'] = (t['distancia_km'] as double) + (a['distancia_km'] as num).toDouble();
+        t['tempo_min'] = (t['tempo_min'] as int) + (a['duracao_min'] as int);
+        final m = byMonth.putIfAbsent(month, () => {'mes': month, 'total_atividades': 0, 'distancia_km': 0.0});
+        m['total_atividades'] = (m['total_atividades'] as int) + 1;
+        m['distancia_km'] = (m['distancia_km'] as double) + (a['distancia_km'] as num).toDouble();
+      }
+      return jsonResponse({
+        'total_atividades': mine.length,
+        'distancia_total_km': mine.fold<num>(0, (v, a) => v + (a['distancia_km'] as num)),
+        'tempo_total_min': mine.fold<int>(0, (v, a) => v + (a['duracao_min'] as int)),
+        'por_tipo': byType.values.toList(),
+        'por_mes': byMonth.values.toList(),
+      }, 200);
+    }
+    if (path == '/api/activities' && metodo == 'POST') {
+      final body = jsonDecode(req.body) as Map<String, dynamic>;
+      int? routeId = body['route_id'] as int?;
+      final adventureId = body['adventure_id'] as int?;
+      if (adventureId != null) {
+        final matches = adventures.where((a) => a['id'] == adventureId).toList();
+        if (matches.isEmpty) return jsonResponse({'erro': 'Aventura não encontrada.'}, 404);
+        if (matches.first['user_id'] != 1) return jsonResponse({'erro': 'Não tens permissão para usar esta aventura.'}, 403);
+        if (routeId != null && routeId != matches.first['route_id']) {
+          return jsonResponse({'erro': 'O percurso não corresponde ao da aventura.'}, 400);
+        }
+        routeId = matches.first['route_id'] as int;
+      }
+      if (routeId == null || !trails.any((t) => t['id'] == routeId)) {
+        return jsonResponse({'erro': 'Percurso não encontrado.'}, 404);
+      }
+      final data = body['data'] as String;
+      final distance = (body['distancia_km'] as num).toDouble();
+      final duration = body['duracao_min'] as int;
+      if (distance < 0.1 || distance > 1000 || duration < 1 || duration > 14400) {
+        return jsonResponse({'erro': 'Dados inválidos.'}, 400);
+      }
+      final created = {
+        'id': _proximaAtividade++,
+        'user_id': 1,
+        'route_id': routeId,
+        'adventure_id': adventureId,
+        'data': data,
+        'distancia_km': distance,
+        'duracao_min': duration,
+        'observacoes': body['observacoes'],
+      };
+      activities.add(created);
+      if (adventureId != null) {
+        final a = adventures.firstWhere((a) => a['id'] == adventureId);
+        if (a['estado'] == 'planeada') a['estado'] = 'concluida';
+      }
+      return jsonResponse(_atividadeJson(created), 201);
+    }
+    final match = RegExp(r'^/api/activities/(\d+)$').firstMatch(path);
+    if (match != null) {
+      final id = int.parse(match.group(1)!);
+      final matches = activities.where((a) => a['id'] == id).toList();
+      if (matches.isEmpty) return jsonResponse({'erro': 'Atividade não encontrada.'}, 404);
+      final activity = matches.first;
+      if (activity['user_id'] != 1) return jsonResponse({'erro': 'Não tens permissão para aceder a esta atividade.'}, 403);
+      if (metodo == 'GET') return jsonResponse(_atividadeJson(activity), 200);
+      if (metodo == 'DELETE') {
+        activities.remove(activity);
+        return http.Response('', 204);
+      }
+    }
+    return jsonResponse({'erro': 'Recurso não encontrado.'}, 404);
+  }
+
   // ---------------- aventuras (imita o backend real) ----------------
   // JSON de uma aventura tal como a API o devolve (para os testes criarem modelos).
   Map<String, dynamic> aventuraJson(int id) => _aventuraJson(adventures.firstWhere((a) => a['id'] == id));

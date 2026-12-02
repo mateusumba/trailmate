@@ -7,6 +7,7 @@ import 'config/theme.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/connection_controller.dart';
 import 'services/adventure_service.dart';
+import 'services/activity_service.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'services/dashboard_service.dart';
@@ -39,6 +40,7 @@ class TrailMateApp extends StatelessWidget {
         Provider<TrailService>(create: (ctx) => TrailService(ctx.read<ApiClient>())),
         Provider<FavoriteService>(create: (ctx) => FavoriteService(ctx.read<ApiClient>())),
         Provider<AdventureService>(create: (ctx) => AdventureService(ctx.read<ApiClient>())),
+        Provider<ActivityService>(create: (ctx) => ActivityService(ctx.read<ApiClient>())),
         Provider<DateTimePicker>(create: (_) => dateTimePicker ?? const DialogDateTimePicker()),
         ChangeNotifierProvider<AuthController>(
           create: (ctx) => AuthController(ctx.read<AuthService>())..restoreSession(),

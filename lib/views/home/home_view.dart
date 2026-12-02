@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../controllers/adventures_controller.dart';
+import '../../controllers/activities_controller.dart';
 import '../../controllers/dashboard_controller.dart';
 import '../../controllers/favorites_controller.dart';
 import '../../controllers/navigation_controller.dart';
 import '../../controllers/trails_controller.dart';
 import '../../services/adventure_service.dart';
+import '../../services/activity_service.dart';
 import '../../services/dashboard_service.dart';
 import '../../services/favorite_service.dart';
 import '../../services/trail_service.dart';
@@ -43,6 +45,15 @@ class HomeView extends StatelessWidget {
         ),
         ChangeNotifierProvider<FavoritesController>(
           create: (ctx) => FavoritesController(ctx.read<FavoriteService>())..load(),
+        ),
+        ChangeNotifierProvider<ActivitiesController>(
+          create: (ctx) => ActivitiesController(
+            ctx.read<ActivityService>(),
+            onChanged: () {
+              ctx.read<DashboardController>().load();
+              ctx.read<AdventuresController>().load();
+            },
+          ),
         ),
       ],
       child: const _HomeShell(),
