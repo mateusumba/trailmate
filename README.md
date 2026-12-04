@@ -154,3 +154,5 @@ O projeto encontra-se desenvolvido até à **Fase 6**, incluindo autenticação,
 ## Repositório
 
 [GitHub – TrailMate](https://github.com/mateusumba/trailmate)
+
+Obrigado pelo tempo.
